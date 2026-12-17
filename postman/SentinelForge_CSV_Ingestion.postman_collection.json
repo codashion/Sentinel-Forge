@@ -1,0 +1,59 @@
+﻿{
+  "info": {
+    "name": "SentinelForge CSV Event Ingestion",
+    "description": "CSV upload and security event retrieval API tests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Upload CSV Events",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": ""
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://127.0.0.1:8000/api/events/csv",
+          "protocol": "http",
+          "host": ["127", "0", "0", "1"],
+          "port": "8000",
+          "path": ["api", "events", "csv"]
+        }
+      },
+      "response": [
+        {
+          "name": "Mixed CSV upload - 2 accepted, 1 rejected",
+          "originalRequest": {},
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {"key": "Content-Type", "value": "application/json"}
+          ],
+          "body": "{\n  \"message\": \"CSV ingestion completed.\",\n  \"accepted_rows\": 2,\n  \"rejected_rows\": 1,\n  \"row_errors\": [\n    {\n      \"row\": 4,\n      \"error\": \"Invalid source_ip: invalid-ip\"\n    }\n  ]\n}"
+        }
+      ]
+    },
+    {
+      "name": "Retrieve Security Events",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://127.0.0.1:8000/api/events",
+          "protocol": "http",
+          "host": ["127", "0", "0", "1"],
+          "port": "8000",
+          "path": ["api", "events"]
+        }
+      }
+    }
+  ]
+}
