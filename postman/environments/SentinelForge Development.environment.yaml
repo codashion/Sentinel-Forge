@@ -1,0 +1,6 @@
+name: SentinelForge Development
+values:
+  - key: base_url
+    value: ''
+  - key: api_version
+    value: ''

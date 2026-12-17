@@ -1,0 +1,23 @@
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: sentinelforge-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: sentinelforge
+      POSTGRES_USER: sentinelforge
+      POSTGRES_PASSWORD: SentinelForge_Dev_2026
+    ports:
+      - "5432:5432"
+    volumes:
+      - sentinelforge_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sentinelforge -d sentinelforge"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  sentinelforge_data:
+

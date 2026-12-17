@@ -1,0 +1,11 @@
+﻿fastapi
+uvicorn[standard]
+streamlit
+pandas
+plotly
+sqlalchemy
+psycopg2-binary
+python-dotenv
+requests
+pytest
+reportlab
