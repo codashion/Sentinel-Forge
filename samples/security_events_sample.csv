@@ -1,0 +1,4 @@
+source_type,event_type,source_ip,destination_ip,username,severity,raw_log,timestamp
+linux,failed_login,192.168.1.10,,admin,medium,Failed SSH login,2026-12-18T10:30:00Z
+windows,successful_login,192.168.1.20,192.168.1.50,sakshi,low,Successful Windows login,2026-12-18T10:35:00Z
+linux,failed_login,invalid-ip,,root,high,Invalid source IP,2026-12-18T10:40:00Z

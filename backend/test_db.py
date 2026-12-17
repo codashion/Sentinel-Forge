@@ -1,5 +1,7 @@
 
-from backend.database import test_database_connection as check_database_connection
+from backend.database import (
+    test_database_connection as check_database_connection,
+)
 
 
 def test_database_connection():

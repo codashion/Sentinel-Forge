@@ -65,7 +65,13 @@ def create_event(
     source_name = payload.source.strip()
     host = payload.host.strip()
     event_type = payload.event_type.strip()
-    raw_log = payload.raw_log.strip()
+    raw_log = payload.raw_log
+
+    if not raw_log.strip():
+        raise HTTPException(
+            status_code=422,
+            detail="raw_log cannot be blank"
+        )
     severity = payload.severity.strip().lower()
 
     if not source_name or not host or not event_type or not raw_log:
