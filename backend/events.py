@@ -185,10 +185,10 @@ def create_bulk_events(
             source_name = payload.source.strip()
             host = payload.host.strip()
             event_type = payload.event_type.strip()
-            raw_log = payload.raw_log.strip()
+            raw_log = payload.raw_log
             severity = payload.severity.strip().lower()
 
-            if not source_name or not host or not event_type or not raw_log:
+            if not source_name or not host or not event_type or not raw_log.strip():
                 raise HTTPException(
                     status_code=422,
                     detail="source, host, event_type and raw_log cannot be blank"

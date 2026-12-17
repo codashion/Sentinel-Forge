@@ -8,7 +8,7 @@ from sqlalchemy.pool import StaticPool
 from backend.main import app
 from backend.database import Base
 from backend.events import get_db
-from backend.models import DataSource
+from backend.models import DataSource, SecurityEvent
 
 
 @pytest.fixture
@@ -316,7 +316,49 @@ async def test_bulk_all_valid(client):
 
 
 # --------------------------------------------------
-# TEST 10: Mixed valid and invalid bulk request
+# TEST 10: Bulk ingestion preserves raw_log whitespace
+# --------------------------------------------------
+
+@pytest.mark.anyio
+async def test_bulk_preserves_raw_log_whitespace(client, test_app):
+    expected_raw_log = "  Synthetic failed login test  \n"
+
+    payload = valid_event()
+    payload["host"] = "BULK-RAWLOG-01"
+    payload["raw_log"] = expected_raw_log
+
+    response = await client.post(
+        "/api/events/bulk",
+        json=[payload],
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["successful"] == 1
+    assert data["failed"] == 0
+
+    # Verify the original raw log was stored in the database.
+    TestingSessionLocal = test_app.state.TestingSessionLocal
+    db = TestingSessionLocal()
+
+    try:
+        saved_event = (
+            db.query(SecurityEvent)
+            .filter(SecurityEvent.host == "BULK-RAWLOG-01")
+            .first()
+        )
+
+        assert saved_event is not None
+        assert saved_event.raw_log == expected_raw_log
+
+    finally:
+        db.close()
+
+
+# --------------------------------------------------
+# TEST 11: Mixed valid and invalid bulk request
 # --------------------------------------------------
 
 @pytest.mark.anyio
@@ -351,7 +393,7 @@ async def test_bulk_partial_success(client):
 
 
 # --------------------------------------------------
-# TEST 11: All-invalid bulk request
+# TEST 12: All-invalid bulk request
 # --------------------------------------------------
 
 @pytest.mark.anyio
@@ -382,7 +424,7 @@ async def test_bulk_all_invalid(client):
 
 
 # --------------------------------------------------
-# TEST 12: Empty bulk request
+# TEST 13: Empty bulk request
 # --------------------------------------------------
 
 @pytest.mark.anyio
@@ -396,7 +438,7 @@ async def test_bulk_empty_request(client):
 
 
 # --------------------------------------------------
-# TEST 13: Bulk request exceeding 500 events
+# TEST 14: Bulk request exceeding 500 events
 # --------------------------------------------------
 
 @pytest.mark.anyio
