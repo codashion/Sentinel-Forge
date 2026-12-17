@@ -1,0 +1,25 @@
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class SecurityEventCreate(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+        validate_by_name=True
+    )
+
+    timestamp: str = Field(..., min_length=1)
+    source: str = Field(..., min_length=1, max_length=150)
+    host: str = Field(..., min_length=1, max_length=255)
+    event_type: str = Field(..., min_length=1, max_length=100)
+    severity: str = Field(..., min_length=1, max_length=30)
+    raw_log: str = Field(..., min_length=1)
+
+    source_ip: str | None = None
+    destination_ip: str | None = None
+    username: str | None = Field(default=None, max_length=100)
+
+    event_metadata: dict = Field(
+        default_factory=dict,
+        alias="metadata"
+    )

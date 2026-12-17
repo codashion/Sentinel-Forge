@@ -3,12 +3,15 @@ from fastapi import FastAPI, HTTPException
 from datetime import datetime, timezone
 from sqlalchemy import text
 from .database import engine
+from .events import router as events_router
 
 app = FastAPI(
     title="SentinelForge API",
     description="AI-Assisted SOC and Threat Detection Platform",
     version="0.1.0"
 )
+
+app.include_router(events_router)
 
 
 @app.get("/")
