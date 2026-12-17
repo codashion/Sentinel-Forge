@@ -3,7 +3,7 @@ from sqlalchemy import (
     Column, Integer, String, Text, DateTime,
     ForeignKey, Boolean, JSON, func
 )
-from database import Base
+from .database import Base
 
 
 class User(Base):
@@ -34,6 +34,8 @@ class SecurityEvent(Base):
     id = Column(Integer, primary_key=True, index=True)
     source_id = Column(Integer, ForeignKey("data_sources.id"))
     event_type = Column(String(100), nullable=False)
+    host = Column(String(255), nullable=False)
+    severity = Column(String(30), nullable=False)
     source_ip = Column(String(45))
     destination_ip = Column(String(45))
     username = Column(String(100))

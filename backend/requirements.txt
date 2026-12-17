@@ -1,4 +1,5 @@
-﻿fastapi
+﻿
+fastapi
 uvicorn[standard]
 streamlit
 pandas
@@ -9,3 +10,4 @@ python-dotenv
 requests
 pytest
 reportlab
+alembic

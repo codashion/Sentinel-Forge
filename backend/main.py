@@ -2,7 +2,7 @@
 from fastapi import FastAPI, HTTPException
 from datetime import datetime, timezone
 from sqlalchemy import text
-from database import engine
+from .database import engine
 
 app = FastAPI(
     title="SentinelForge API",
