@@ -149,9 +149,12 @@ def ingest_csv_file(file_content: bytes, db: Session):
                 db.add(source)
                 db.flush()
 
+           
             event = SecurityEvent(
                 source_id=source.id,
                 event_type=event_type,
+                host=source_ip or source_type,
+                severity=severity,
                 source_ip=source_ip,
                 destination_ip=destination_ip,
                 username=username or None,
@@ -162,6 +165,7 @@ def ingest_csv_file(file_content: bytes, db: Session):
                 },
                 timestamp=timestamp,
             )
+
 
             db.add(event)
             db.flush()
