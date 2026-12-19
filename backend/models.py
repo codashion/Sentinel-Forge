@@ -3,8 +3,8 @@ from sqlalchemy import (
     Column, Integer, String, Text, DateTime,
     ForeignKey, Boolean, JSON, func
 )
+from sqlalchemy.orm import relationship
 from .database import Base
-
 
 class User(Base):
     __tablename__ = "users"
@@ -15,6 +15,8 @@ class User(Base):
     role = Column(String(50), default="analyst")
     is_active = Column(Boolean, default=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    incidents = relationship("Incident", back_populates="assignee")
 
 
 class DataSource(Base):
@@ -27,6 +29,7 @@ class DataSource(Base):
     is_active = Column(Boolean, default=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
+    events = relationship("SecurityEvent", back_populates="source")
 
 class SecurityEvent(Base):
     __tablename__ = "security_events"
@@ -43,6 +46,9 @@ class SecurityEvent(Base):
     event_metadata = Column(JSON)
     timestamp = Column(DateTime(timezone=True), server_default=func.now())
 
+    source = relationship("DataSource", back_populates="events")
+    alerts = relationship("Alert", back_populates="event")
+
 
 class Alert(Base):
     __tablename__ = "alerts"
@@ -57,6 +63,9 @@ class Alert(Base):
     mitre_technique = Column(String(50))
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
+    event = relationship("SecurityEvent", back_populates="alerts")
+    incidents = relationship("Incident", back_populates="alert")
+
 
 class Incident(Base):
     __tablename__ = "incidents"
@@ -70,6 +79,9 @@ class Incident(Base):
     assigned_to = Column(Integer, ForeignKey("users.id"))
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     resolved_at = Column(DateTime(timezone=True))
+
+    alert = relationship("Alert", back_populates="incidents")
+    assignee = relationship("User", back_populates="incidents")
 
 
 class AuditLog(Base):
