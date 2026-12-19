@@ -23,3 +23,14 @@ class SecurityEventCreate(BaseModel):
         default_factory=dict,
         alias="metadata"
     )
+class DetectionResult(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    event_id: int = Field(..., gt=0)
+    rule_id: str = Field(..., min_length=1, max_length=100)
+    title: str = Field(..., min_length=1, max_length=255)
+    description: str = Field(..., min_length=1)
+    severity: str = Field(..., pattern="^(low|medium|high|critical)$")
+    risk_score: int = Field(..., ge=0, le=100)
+    mitre_technique: str | None = Field(default=None, max_length=50)
+    evidence: dict = Field(default_factory=dict)
