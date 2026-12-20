@@ -1,0 +1,88 @@
+
+{
+  "info": {
+    "name": "SentinelForge Alert APIs",
+    "description": "Collection for retrieving and validating SentinelForge security alerts.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8001"
+    },
+    {
+      "key": "alert_id",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Get All Alerts",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/alerts?limit=50&offset=0",
+          "host": ["{{base_url}}"],
+          "path": ["api", "alerts"],
+          "query": [
+            {
+              "key": "limit",
+              "value": "50"
+            },
+            {
+              "key": "offset",
+              "value": "0"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get Single Alert",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/alerts/{{alert_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "alerts", "{{alert_id}}"]
+        }
+      }
+    },
+    {
+      "name": "Get Non-Existing Alert",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/alerts/9999",
+          "host": ["{{base_url}}"],
+          "path": ["api", "alerts", "9999"]
+        }
+      }
+    },
+    {
+      "name": "Invalid Pagination",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/alerts?limit=501&offset=0",
+          "host": ["{{base_url}}"],
+          "path": ["api", "alerts"],
+          "query": [
+            {
+              "key": "limit",
+              "value": "501"
+            },
+            {
+              "key": "offset",
+              "value": "0"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
