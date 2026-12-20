@@ -1,5 +1,6 @@
 ﻿
 from datetime import datetime, timezone
+from .detection.router import router as detection_router
 
 from fastapi import (
     Depends,
@@ -27,6 +28,8 @@ app = FastAPI(
 # Register JSON event ingestion routes.
 app.include_router(events_router)
 
+# Register detection engine routes.
+app.include_router(detection_router)
 
 # Database session dependency.
 def get_db():
