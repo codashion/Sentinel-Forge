@@ -2,7 +2,7 @@
 {
   "info": {
     "name": "SentinelForge Alert APIs",
-    "description": "Collection for alert retrieval, filtering, and status management.",
+    "description": "Comprehensive collection for alert retrieval, filtering, pagination, status management, and error handling.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -22,6 +22,30 @@
         "method": "GET",
         "header": [],
         "url": "{{base_url}}/api/alerts?limit=50&offset=0"
+      }
+    },
+    {
+      "name": "Get Single Alert",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/alerts/{{alert_id}}"
+      }
+    },
+    {
+      "name": "Get Non-Existing Alert",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/alerts/99999"
+      }
+    },
+    {
+      "name": "Invalid Alert ID Zero",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/alerts/0"
       }
     },
     {
@@ -65,27 +89,43 @@
       }
     },
     {
-      "name": "Get Single Alert",
+      "name": "Combined Alert Filters",
       "request": {
         "method": "GET",
         "header": [],
-        "url": "{{base_url}}/api/alerts/{{alert_id}}"
+        "url": "{{base_url}}/api/alerts?severity=high&status=resolved&rule_id=SENTINELFORGE_API_TEST_001&source_ip=192.168.1.10"
       }
     },
     {
-      "name": "Get Non-Existing Alert",
+      "name": "Custom Pagination",
       "request": {
         "method": "GET",
         "header": [],
-        "url": "{{base_url}}/api/alerts/9999"
+        "url": "{{base_url}}/api/alerts?limit=10&offset=0"
       }
     },
     {
-      "name": "Invalid Pagination",
+      "name": "Maximum Pagination Limit",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/alerts?limit=500&offset=0"
+      }
+    },
+    {
+      "name": "Invalid Pagination - Limit Above Maximum",
       "request": {
         "method": "GET",
         "header": [],
         "url": "{{base_url}}/api/alerts?limit=501&offset=0"
+      }
+    },
+    {
+      "name": "Invalid Pagination - Zero Limit",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/alerts?limit=0&offset=0"
       }
     },
     {
@@ -120,6 +160,99 @@
           "raw": "{\n  \"status\": \"resolved\"\n}"
         },
         "url": "{{base_url}}/api/alerts/{{alert_id}}/status"
+      }
+    },
+    {
+      "name": "Invalid Status Value",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"pending\"\n}"
+        },
+        "url": "{{base_url}}/api/alerts/{{alert_id}}/status"
+      }
+    },
+    {
+      "name": "Invalid Status Transition",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"acknowledged\"\n}"
+        },
+        "url": "{{base_url}}/api/alerts/{{alert_id}}/status"
+      }
+    },
+    {
+      "name": "Update Non-Existing Alert",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"acknowledged\"\n}"
+        },
+        "url": "{{base_url}}/api/alerts/99999/status"
+      }
+    },
+    {
+      "name": "Missing Status Field",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        },
+        "url": "{{base_url}}/api/alerts/{{alert_id}}/status"
+      }
+    },
+    {
+      "name": "Malformed JSON Body",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"status\": "
+        },
+        "url": "{{base_url}}/api/alerts/{{alert_id}}/status"
+      }
+    },
+    {
+      "name": "Unsupported HTTP Method",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{base_url}}/api/alerts"
       }
     }
   ]
