@@ -34,3 +34,25 @@ class DetectionResult(BaseModel):
     risk_score: int = Field(..., ge=0, le=100)
     mitre_technique: str | None = Field(default=None, max_length=50)
     evidence: dict = Field(default_factory=dict)
+from datetime import datetime
+class AlertResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    event_id: int
+    rule_id: str | None
+    title: str
+    description: str | None
+    severity: str
+    risk_score: int
+    status: str
+    mitre_technique: str | None
+    evidence: dict
+    created_at: datetime
+
+
+class AlertListResponse(BaseModel):
+    count: int
+    limit: int
+    offset: int
+    alerts: list[AlertResponse]

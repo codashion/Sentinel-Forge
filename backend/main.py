@@ -1,4 +1,4 @@
-﻿
+﻿from .alerts import router as alerts_router
 from datetime import datetime, timezone
 
 from fastapi import (
@@ -26,7 +26,7 @@ app = FastAPI(
 
 # Register JSON event ingestion routes.
 app.include_router(events_router)
-
+app.include_router(alerts_router)
 
 # Database session dependency.
 def get_db():
