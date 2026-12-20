@@ -1,4 +1,4 @@
-
+from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -56,3 +56,12 @@ class AlertListResponse(BaseModel):
     limit: int
     offset: int
     alerts: list[AlertResponse]
+class AlertStatusUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    status: Literal[
+        "open",
+        "acknowledged",
+        "resolved",
+        "closed",
+    ]

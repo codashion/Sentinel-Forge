@@ -2,7 +2,7 @@
 {
   "info": {
     "name": "SentinelForge Alert APIs",
-    "description": "Collection for retrieving and validating SentinelForge security alerts.",
+    "description": "Collection for alert retrieval, filtering, and status management.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -21,21 +21,47 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "{{base_url}}/api/alerts?limit=50&offset=0",
-          "host": ["{{base_url}}"],
-          "path": ["api", "alerts"],
-          "query": [
-            {
-              "key": "limit",
-              "value": "50"
-            },
-            {
-              "key": "offset",
-              "value": "0"
-            }
-          ]
-        }
+        "url": "{{base_url}}/api/alerts?limit=50&offset=0"
+      }
+    },
+    {
+      "name": "Filter by Severity",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/alerts?severity=high"
+      }
+    },
+    {
+      "name": "Filter by Status",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/alerts?status=open"
+      }
+    },
+    {
+      "name": "Filter by Rule ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/alerts?rule_id=BRUTE_FORCE_001"
+      }
+    },
+    {
+      "name": "Filter by Source IP",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/alerts?source_ip=192.168.1.10"
+      }
+    },
+    {
+      "name": "Filter by Username",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/alerts?username=admin"
       }
     },
     {
@@ -43,11 +69,7 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "{{base_url}}/api/alerts/{{alert_id}}",
-          "host": ["{{base_url}}"],
-          "path": ["api", "alerts", "{{alert_id}}"]
-        }
+        "url": "{{base_url}}/api/alerts/{{alert_id}}"
       }
     },
     {
@@ -55,11 +77,7 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "{{base_url}}/api/alerts/9999",
-          "host": ["{{base_url}}"],
-          "path": ["api", "alerts", "9999"]
-        }
+        "url": "{{base_url}}/api/alerts/9999"
       }
     },
     {
@@ -67,21 +85,41 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "{{base_url}}/api/alerts?limit=501&offset=0",
-          "host": ["{{base_url}}"],
-          "path": ["api", "alerts"],
-          "query": [
-            {
-              "key": "limit",
-              "value": "501"
-            },
-            {
-              "key": "offset",
-              "value": "0"
-            }
-          ]
-        }
+        "url": "{{base_url}}/api/alerts?limit=501&offset=0"
+      }
+    },
+    {
+      "name": "Update Alert Status - Acknowledge",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"acknowledged\"\n}"
+        },
+        "url": "{{base_url}}/api/alerts/{{alert_id}}/status"
+      }
+    },
+    {
+      "name": "Update Alert Status - Resolve",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"resolved\"\n}"
+        },
+        "url": "{{base_url}}/api/alerts/{{alert_id}}/status"
       }
     }
   ]
