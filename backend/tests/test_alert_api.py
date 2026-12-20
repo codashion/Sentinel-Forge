@@ -57,6 +57,7 @@ def sample_alerts(db):
         host="test-server",
         severity="medium",
         source_ip="192.168.1.10",
+	username="admin",
         raw_log="Failed SSH login attempt",
         event_metadata={"severity": "medium"},
     )
@@ -162,3 +163,156 @@ def test_invalid_alert_parameters(client, url):
     response = client.get(url)
 
     assert response.status_code == 422
+
+# Task 09: Alert filtering tests.
+
+def test_filter_alerts_by_severity(client, sample_alerts):
+    response = client.get("/api/alerts?severity=high")
+
+    assert response.status_code == 200
+    data = response.json()
+
+    assert data["count"] == 1
+    assert data["alerts"][0]["severity"] == "high"
+
+
+def test_filter_alerts_by_status(client, sample_alerts):
+    response = client.get("/api/alerts?status=open")
+
+    assert response.status_code == 200
+    assert response.json()["count"] == 2
+
+
+def test_filter_alerts_by_rule_id(client, sample_alerts):
+    response = client.get(
+        "/api/alerts?rule_id=BRUTE_FORCE_001"
+    )
+
+    assert response.status_code == 200
+    data = response.json()
+
+    assert data["count"] == 1
+    assert data["alerts"][0]["rule_id"] == "BRUTE_FORCE_001"
+
+
+def test_filter_alerts_by_source_ip(client, sample_alerts):
+    response = client.get(
+        "/api/alerts?source_ip=192.168.1.10"
+    )
+
+    assert response.status_code == 200
+    assert response.json()["count"] == 2
+
+
+def test_filter_alerts_by_username(client, sample_alerts):
+    response = client.get(
+        "/api/alerts?username=admin"
+    )
+
+    assert response.status_code == 200
+    assert response.json()["count"] == 2
+
+
+def test_combined_alert_filters(client, sample_alerts):
+    response = client.get(
+        "/api/alerts?severity=high&status=open"
+        "&source_ip=192.168.1.10&username=admin"
+    )
+
+    assert response.status_code == 200
+    data = response.json()
+
+    assert data["count"] == 1
+    assert data["alerts"][0]["severity"] == "high"
+
+# Task 09: Alert status management tests.
+
+def test_update_alert_status_success(client, sample_alerts):
+    first_alert, _ = sample_alerts
+
+    response = client.patch(
+        f"/api/alerts/{first_alert.id}/status",
+        json={"status": "acknowledged"},
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["status"] == "acknowledged"
+    assert data["title"] == "Possible Brute Force Attack"
+    assert data["severity"] == "high"
+    assert data["risk_score"] == 85
+
+
+def test_alert_status_transition_sequence(client, sample_alerts):
+    first_alert, _ = sample_alerts
+    url = f"/api/alerts/{first_alert.id}/status"
+
+    for status in ["acknowledged", "resolved", "closed", "open"]:
+        response = client.patch(
+            url,
+            json={"status": status},
+        )
+
+        assert response.status_code == 200
+        assert response.json()["status"] == status
+
+
+def test_invalid_alert_status(client, sample_alerts):
+    first_alert, _ = sample_alerts
+
+    response = client.patch(
+        f"/api/alerts/{first_alert.id}/status",
+        json={"status": "pending"},
+    )
+
+    assert response.status_code == 422
+
+
+def test_invalid_alert_status_transition(client, sample_alerts):
+    first_alert, _ = sample_alerts
+
+    # Direct transition from open to resolved is not allowed.
+    response = client.patch(
+        f"/api/alerts/{first_alert.id}/status",
+        json={"status": "resolved"},
+    )
+
+    assert response.status_code == 409
+
+
+def test_update_missing_alert_status(client):
+    response = client.patch(
+        "/api/alerts/9999/status",
+        json={"status": "acknowledged"},
+    )
+
+    assert response.status_code == 404
+
+
+def test_repeat_same_alert_status(client, sample_alerts):
+    first_alert, _ = sample_alerts
+
+    response = client.patch(
+        f"/api/alerts/{first_alert.id}/status",
+        json={"status": "open"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "open"
+
+
+def test_status_update_rejects_extra_fields(client, sample_alerts):
+    first_alert, _ = sample_alerts
+
+    response = client.patch(
+        f"/api/alerts/{first_alert.id}/status",
+        json={
+            "status": "acknowledged",
+            "severity": "critical",
+        },
+    )
+
+    assert response.status_code == 422
+
