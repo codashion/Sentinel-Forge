@@ -1,6 +1,5 @@
 ﻿
 from datetime import datetime, timezone
-from .detection.router import router as detection_router
 
 from fastapi import (
     Depends,
@@ -13,7 +12,9 @@ from fastapi import (
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from .alerts import router as alerts_router
 from .database import engine, SessionLocal
+from .detection.router import router as detection_router
 from .events import router as events_router
 from .ingestion.csv_ingestion import ingest_csv_file
 from .models import SecurityEvent
@@ -25,11 +26,11 @@ app = FastAPI(
     version="0.1.0",
 )
 
-# Register JSON event ingestion routes.
+# Register application routers.
 app.include_router(events_router)
-
-# Register detection engine routes.
 app.include_router(detection_router)
+app.include_router(alerts_router)
+
 
 # Database session dependency.
 def get_db():

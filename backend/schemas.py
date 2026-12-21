@@ -1,4 +1,4 @@
-
+from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -23,3 +23,45 @@ class SecurityEventCreate(BaseModel):
         default_factory=dict,
         alias="metadata"
     )
+class DetectionResult(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    event_id: int = Field(..., gt=0)
+    rule_id: str = Field(..., min_length=1, max_length=100)
+    title: str = Field(..., min_length=1, max_length=255)
+    description: str = Field(..., min_length=1)
+    severity: str = Field(..., pattern="^(low|medium|high|critical)$")
+    risk_score: int = Field(..., ge=0, le=100)
+    mitre_technique: str | None = Field(default=None, max_length=50)
+    evidence: dict = Field(default_factory=dict)
+from datetime import datetime
+class AlertResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    event_id: int
+    rule_id: str | None
+    title: str
+    description: str | None
+    severity: str
+    risk_score: int
+    status: str
+    mitre_technique: str | None
+    evidence: dict
+    created_at: datetime
+
+
+class AlertListResponse(BaseModel):
+    count: int
+    limit: int
+    offset: int
+    alerts: list[AlertResponse]
+class AlertStatusUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    status: Literal[
+        "open",
+        "acknowledged",
+        "resolved",
+        "closed",
+    ]

@@ -1,7 +1,7 @@
 
 from sqlalchemy import (
     Column, Integer, String, Text, DateTime,
-    ForeignKey, Boolean, JSON, func
+    ForeignKey, Boolean, JSON, func, UniqueConstraint
 )
 from .database import Base
 
@@ -46,9 +46,17 @@ class SecurityEvent(Base):
 
 class Alert(Base):
     __tablename__ = "alerts"
-
+    __table_args__ = (
+        UniqueConstraint(
+            "event_id",
+            "rule_id",
+            name="uq_alert_event_rule"
+        ),
+    )
     id = Column(Integer, primary_key=True, index=True)
     event_id = Column(Integer, ForeignKey("security_events.id"))
+    rule_id = Column(String(100), nullable=True)
+    evidence = Column(JSON, default=dict)
     title = Column(String(255), nullable=False)
     description = Column(Text)
     severity = Column(String(30), default="low")
