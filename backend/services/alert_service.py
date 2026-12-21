@@ -1,6 +1,6 @@
 
 from sqlalchemy.orm import Session
-from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from sqlalchemy.exc import IntegrityError
 
 from backend.models import Alert, SecurityEvent
 from backend.schemas import DetectionResult as AlertDetectionInput
@@ -161,6 +161,33 @@ def create_alerts(
             db.refresh(alert)
 
         return alerts
+
+    except IntegrityError:
+        db.rollback()
+
+        existing_alerts = (
+            db.query(Alert)
+            .filter(
+                Alert.event_id.in_(detection.event_ids),
+                Alert.rule_id == detection.rule_id,
+            )
+            .all()
+        )
+
+        alerts_by_event = {
+            alert.event_id: alert
+            for alert in existing_alerts
+        }
+
+        expected_event_ids = set(detection.event_ids)
+
+        if expected_event_ids.issubset(alerts_by_event):
+            return [
+                alerts_by_event[event_id]
+                for event_id in detection.event_ids
+            ]
+
+        raise
 
     except Exception:
         db.rollback()
