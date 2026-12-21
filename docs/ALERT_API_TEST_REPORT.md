@@ -1,210 +1,92 @@
-\# SentinelForge – Alert API Testing Report
+# SentinelForge — Alert API and Phase 3 Integration Test Report
 
+**Report date:** 21 December 2026  
+**Project:** SentinelForge — AI-Assisted SOC & Threat Detection Platform  
+**Backend:** FastAPI, SQLAlchemy, PostgreSQL 16  
+**Automated testing:** Pytest  
+**Test database:** In-memory SQLite for automated tests; PostgreSQL for live integration checks
 
+## 1. Executive summary
 
-\## 1. Overview
+The complete repository-wide automated test suite completed successfully: **121 passed, 0 failed, 1 non-blocking warning** in 2.30 seconds.
 
+The live detection-to-alert integration was also exercised against the running backend. The endpoint analysed 13 security events and produced 9 detection results. Those results persisted 13 alert records, with zero detection errors and zero persistence errors. Running detection a second time left the alert collection at 13 records, confirming sequential duplicate prevention for the tested data.
 
+## 2. Automated test results
 
-This report documents functional, validation, error-handling, filtering, pagination, and database consistency testing of the SentinelForge Alert REST APIs.
-
-
-
-\## 2. Testing Environment
-
-
-
-| Component | Details |
-
-|---|---|
-
-| Backend | FastAPI |
-
-| Database | PostgreSQL 16 |
-
-| Automated testing | Pytest |
-
-| Automated test database | SQLite in-memory |
-
-| Live API address | http://127.0.0.1:8001 |
-
-| API documentation | Swagger / OpenAPI |
-
-| API collection | Postman |
-
-
-
-\## 3. Endpoints Tested
-
-
-
-\- GET /api/alerts
-
-\- GET /api/alerts/{alert\_id}
-
-\- PATCH /api/alerts/{alert\_id}/status
-
-
-
-\## 4. Testing Activities
-
-
-
-\### 4.1 Retrieval Testing
-
-Verified alert collection retrieval, individual alert retrieval, unknown IDs, and response structures.
-
-
-
-\### 4.2 Filtering and Pagination
-
-Verified severity, status, rule ID, source IP, username, combined filters, limit, and offset.
-
-
-
-\### 4.3 Status Management
-
-Verified valid transitions, invalid transitions, unsupported statuses, missing alerts, and idempotent updates.
-
-
-
-\### 4.4 Error Handling
-
-Verified invalid IDs, invalid pagination, malformed JSON, missing fields, and unsupported HTTP methods through automated tests.
-
-
-
-\### 4.5 Database Consistency
-
-Created one temporary test alert using the existing alert service. Verified that status updates were persisted in PostgreSQL and invalid transitions did not modify the record.
-
-
-
-\## 5. Test Results
-
-
-
-| Test Category | Result |
-
-|---|---|
-
-| Automated test suite | 45 passed |
-
-| Failed automated tests | 0 |
-
+| Measure | Result |
+|---|---:|
+| Tests collected | 121 |
+| Passed | 121 |
+| Failed | 0 |
 | Warnings | 1 |
+| Runtime | 2.30 seconds |
 
-| Live collection retrieval | Passed |
+The test run included:
 
-| Individual alert retrieval | Passed |
+- Detection rule tests: brute-force, suspicious-IP and privilege-activity.
+- Detection contracts and engine behaviour.
+- Linux and Windows log parser tests.
+- Database connection test.
+- Alert API tests: retrieval, filters, pagination, validation and status transitions.
+- Alert service tests: creation, duplicate prevention, rollback, multi-event persistence and empty event IDs.
+- CSV ingestion tests.
+- Security event ingestion tests, including bulk ingestion.
 
-| Filtering | Passed |
+## 3. Live integration verification
 
-| Pagination | Passed |
+The running API was checked through PowerShell.
 
-| Status updates | Passed |
+| Check | Observed result |
+|---|---|
+| Health endpoint | `healthy` |
+| Events analysed | 13 |
+| Detection results | 9 |
+| Detection errors | 0 |
+| Persisted alert records reported | 13 |
+| Persistence errors | 0 |
+| Alert collection count after first run | 13 |
+| Alert collection count after second run | 13 |
 
-| PostgreSQL persistence | Passed |
+### Detection breakdown
 
-| OpenAPI endpoint verification | Passed |
+- One brute-force detection (`BRUTE_FORCE_001`) correlated five failed-login events.
+- Five suspicious-IP detections (`SUSPICIOUS_IP_001`) matched the five events from the configured test IP.
+- Three privilege-activity detections (`PRIVILEGE_ACTIVITY_001`) covered privilege assignment, account creation and group-membership change events.
 
-| Postman JSON validation | Passed |
+### Alert record design
 
+The current database uniqueness identity is `(event_id, rule_id)`. Therefore, the correlated brute-force result produces one alert per supporting event for that rule. Each of those alert records retains the complete correlated event ID list in its evidence. This is why 9 detection results corresponded to 13 alert records in the live test. It is expected behaviour under the current schema.
 
+The detection endpoint's `alerts_processed` value counts alerts returned by persistence, including existing alerts returned by duplicate prevention. It should not be interpreted as a count of newly inserted rows.
 
-\## 6. HTTP Status Code Verification
+## 4. API coverage
 
+The alert API test suite exercises:
 
+- `GET /api/alerts` — collection retrieval, filtering and pagination.
+- `GET /api/alerts/{alert_id}` — individual alert retrieval.
+- `PATCH /api/alerts/{alert_id}/status` — status updates and transition validation.
 
-| Scenario | Expected Code | Result |
+The integrated application also exposes the event and detection routes, including:
 
-|---|---:|---|
+- `POST /api/detection/run`
+- `GET /api/events`
+- `POST /api/events/bulk`
 
-| Successful retrieval | 200 | Passed |
+OpenAPI verification previously confirmed the detection and alert route registrations.
 
-| Successful status update | 200 | Passed |
+## 5. Warning
 
-| Unknown alert | 404 | Passed |
+One non-blocking `StarletteDeprecationWarning` remains. It reports that using `httpx` with `starlette.testclient` is deprecated and recommends installing `httpx2`. The warning did not cause a test failure.
 
-| Invalid alert ID | 422 | Passed |
+## 6. Known scope limitations
 
-| Invalid pagination | 422 | Passed |
+- Date-range alert filtering is not currently implemented.
+- Client-selectable sorting is not currently implemented; alerts are sorted by descending alert ID.
+- Automated tests use in-memory SQLite. PostgreSQL behaviour was separately exercised through live API and database checks.
+- Sequential duplicate prevention was verified. Concurrent duplicate handling has a database uniqueness constraint and recovery path, but a dedicated real-PostgreSQL concurrency stress test is still recommended before production use.
 
-| Invalid status | 422 | Passed |
+## 7. Conclusion
 
-| Invalid transition | 409 | Passed |
-
-
-
-\## 7. Database Verification
-
-
-
-The temporary test alert used:
-
-
-
-\- Alert ID: 1
-
-\- Event ID: 1
-
-\- Rule ID: SENTINELFORGE\_API\_TEST\_001
-
-
-
-The alert was successfully updated from open to acknowledged and then resolved.
-
-
-
-PostgreSQL confirmed the persisted status. An invalid transition and unsupported status request did not modify the record.
-
-
-
-Note: Automated tests use an in-memory SQLite database. Live API and persistence checks were performed separately against PostgreSQL.
-
-
-
-\## 8. Limitations
-
-
-
-\- Date-range filtering is not currently implemented.
-
-\- Client-selectable sorting is not implemented.
-
-\- Alerts are currently sorted by descending alert ID.
-
-\- Automated tests do not independently establish PostgreSQL-specific behaviour; that was checked through live API and SQL queries.
-
-
-
-\## 9. Defect Summary
-
-
-
-No critical defects were identified during the executed tests.
-
-
-
-One automated-test warning remains to be identified and reviewed.
-
-
-
-No date-range or custom-sorting defect is reported because these features are outside the current implementation.
-
-
-
-\## 10. Conclusion
-
-
-
-The implemented SentinelForge Alert APIs passed the executed automated and live integration checks.
-
-
-
-Retrieval, filtering, pagination, status management, error handling, and PostgreSQL persistence behaved as expected.
-
-
-
-The APIs are ready for the next development stage, subject to final cleanup, documentation review, and warning investigation.
-
+The repository-wide automated regression suite passed in full. Live integration confirmed that detection results were persisted and retrievable as alert records, with no reported detection or persistence errors. The remaining warning is a dependency deprecation notice, not a functional test failure.
